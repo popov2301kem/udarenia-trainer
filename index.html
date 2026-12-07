@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Тренажер ударений - 4 класс</title>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #388E3C;
+            --danger: #F44336;
+            --bg: #f0f4f8;
+            --text: #333;
+            --card-bg: #ffffff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow-x: hidden; }
+        .app-container { width: 100%; max-width: 600px; background: var(--card-bg); padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin: 20px; position: relative; overflow: hidden; display: none; }
+        .app-container.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Главное меню */
+        h1 { text-align: center; color: var(--primary-dark); margin-bottom: 10px; font-size: 24px; }
+        p.subtitle { text-align: center; color: #666; margin-bottom: 20px; font-size: 14px; }
+        .btn { display: block; width: 100%; padding: 15px; margin-bottom: 10px; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; text-align: center; transition: transform 0.1s; text-decoration: none; }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: #e0e0e0; color: #333; }
+        .btn-danger { background: #ffebee; color: var(--danger); margin-top: 20px; }
+        .settings { margin-bottom: 20px; background: #f9f9f9; padding: 15px; border-radius: 12px; }
+        .settings label { font-weight: bold; display: block; margin-bottom: 10px; }
+        .session-options { display: flex; gap: 10px; flex-wrap: wrap; }
+        .session-btn { flex: 1; padding: 10px; border: 2px solid #ccc; background: white; border-radius: 8px; font-size: 16px; cursor: pointer; min-width: 60px; text-align: center;}
+        .session-btn.selected { border-color: var(--primary); background: #e8f5e9; color: var(--primary-dark); font-weight: bold; }
+        
+        /* Экран игры */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 14px; font-weight: bold; color: #666; }
+        .progress-bg { width: 100%; height: 10px; background: #e0e0e0; border-radius: 5px; margin-bottom: 30px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+        .word-display { text-align: center; font-size: 48px; font-weight: bold; margin: 40px 0; letter-spacing: 2px; display: flex; justify-content: center; gap: 5px; flex-wrap: wrap; }
+        .letter { display: inline-block; padding: 5px 10px; border-radius: 8px; transition: all 0.2s; }
+        .vowel-btn { cursor: pointer; color: var(--primary-dark); border-bottom: 3px dashed #ccc; }
+        .vowel-btn:hover, .vowel-btn:active { background: #e8f5e9; border-bottom-color: var(--primary); transform: translateY(-2px); }
+        .word-display.correct .letter { color: var(--primary); }
+        .word-display.incorrect .letter { color: var(--danger); }
+        .hint-box { text-align: center; font-size: 18px; color: #555; min-height: 50px; padding: 10px; border-radius: 10px; margin-bottom: 20px; transition: opacity 0.3s; }
+        .hint-box.show { background: #fff3e0; color: #e65100; animation: pop 0.3s; }
+        @keyframes pop { 0% { transform: scale(0.9); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        
+        /* Результаты и Статистика */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-card { background: #f9f9f9; padding: 15px; border-radius: 12px; text-align: center; }
+        .stat-val { font-size: 28px; font-weight: bold; color: var(--primary-dark); }
+        .stat-label { font-size: 12px; color: #666; margin-top: 5px; }
+        canvas { width: 100%; height: 150px; background: #f9f9f9; border-radius: 12px; margin-bottom: 20px; }
+        .problem-list { max-height: 200px; overflow-y: auto; margin-bottom: 20px; background: #f9f9f9; border-radius: 12px; padding: 10px; }
+        .problem-item { display: flex; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #eee; }
+        .problem-item:last-child { border-bottom: none; }
+        .problem-item span { font-weight: bold; color: var(--danger); font-size: 12px; background: #ffebee; padding: 2px 8px; border-radius: 10px; }
+        
+        #confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+        .star { position: absolute; font-size: 24px; animation: fall 1s ease-out forwards; }
+        @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div id="confetti-container"></div>
+
+<!-- ГЛАВНОЕ МЕНЮ -->
+<div id="menu" class="app-container active">
+    <h1>🎯 Тренажер ударений</h1>
+    <p class="subtitle">4 класс • Играй и запоминай!</p>
+    
+    <div class="settings">
+        <label>Сколько слов потренируем?</label>
+        <div class="session-options" id="session-options">
+            <button class="session-btn" onclick="setSession(10)">10</button>
+            <button class="session-btn selected" onclick="setSession(20)">20</button>
+            <button class="session-btn" onclick="setSession(50)">50</button>
+            <button class="session-btn" onclick="setSession(0)">Все</button>
+        </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="startGame(false)">🚀 Начать тренировку</button>
+    <button class="btn btn-secondary" onclick="showStats()">📊 Моя статистика</button>
+    <button class="btn btn-secondary" onclick="trainProblemWords()" id="btn-train-problems" style="display:none;">🔥 Тренировать ошибки</button>
+    <button class="btn btn-danger" onclick="resetProgress()">🗑️ Сбросить прогресс</button>
+</div>
+
+<!-- ЭКРАН ИГРЫ -->
+<div id="game" class="app-container">
+    <div class="top-bar">
+        <span id="score-text">Ошибок: 0</span>
+        <span id="progress-text">Осталось: 0</span>
+    </div>
+    <div class="progress-bg">
+        <div class="progress-bar" id="game-progress"></div>
+    </div>
+    
+    <div class="word-display" id="word-container"></div>
+    <div class="hint-box" id="hint-box"></div>
+    
+    <button class="btn btn-secondary" onclick="quitGame()">Выйти в меню</button>
+</div>
+
+<!-- ЭКРАН РЕЗУЛЬТАТОВ -->
+<div id="results" class="app-container">
+    <h1 id="result-title">Молодец! 🎉</h1>
+    <p class="subtitle" id="result-subtitle">Сессия завершена</p>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-val" id="res-correct">0</div>
+            <div class="stat-label">Правильно</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val" id="res-errors" style="color: var(--danger);">0</div>
+            <div class="stat-label">Ошибок</div>
+        </div>
+    </div>
+    
+    <button class="btn btn-primary" onclick="startGame(false)">🔄 Ещё раз</button>
+    <button class="btn btn-secondary" onclick="showMenu()">🏠 В меню</button>
+</div>
+
+<!-- ЭКРАН СТАТИСТИКИ -->
+<div id="stats" class="app-container">
+    <h1>📊 Статистика</h1>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-val" id="stat-learned">0</div>
+            <div class="stat-label">Изучено слов</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val" id="stat-errors" style="color: var(--danger);">0</div>
+            <div class="stat-label">Всего ошибок</div>
+        </div>
+    </div>
+    
+    <h3>Динамика ошибок по дням</h3>
+    <canvas id="chart" width="600" height="300"></canvas>
+    
+    <h3>Проблемные слова (топ-10)</h3>
+    <div class="problem-list" id="problem-list">
+        <p style="text-align:center; color:#999; padding: 10px;">Ошибок пока нет! Так держать!</p>
+    </div>
+    
+    <button class="btn btn-secondary" onclick="showMenu()">🏠 В меню</button>
+</div>
+
+<script>
+    // --- БАЗА СЛОВ (ударные гласные заглавными) ---
+    const wordsData = [
+        "алфавИт", "арбУз", "Августовский", "бухгАлтер", "бухгАлтеры", "бАнты", "бралА", "безудержный", "БаловАть", "взялА",
+        "взЯли", "взялИсь", "взЯлся", "взЯты", "включИт", "ворОта", "вреднА", "врЕдны", "газопровОд", "грубА",
+        "гналА", "гналИсь", "глубокО", "докумЕнт", "дОверху", "досУг", "дозвонИшься", "дремОта", "дрАлись", "договОр",
+        "донЕльзя", "добЫча", "жалюзИ", "жАворонок", "жАвОронки", "звонИт", "звонИть", "звонИм", "звонИшь", "звонЯт",
+        "завИдно", "звалА", "зАнят", "занятА", "занялА", "зАняли", "зАнял", "задАст", "зАдал", "задалА",
+        "зАдали", "закУпорить", "инструмЕнт", "избаловАть", "Искра", "Издавна", "Изредка", "квартАл", "киломЕтр", "крапИва",
+        "кладовАя", "каталОг", "крАны", "кухонный", "красИвее", "кремЕнь", "кралАсь", "крАлся", "кулинарИя", "красИвее",
+        "лоскУт", "ломОть", "лилАсь", "лилсЯ", "магазИн", "мОлодо", "молодА", "медвЕдями", "начАть", "началА",
+        "начатА", "нАчато", "началсЯ", "нефтепровОд", "нЕнависть", "намЕрение", "нАбело", "нАголо", "нажИл", "нанЯли",
+        "нанЯлся", "нажилАсь", "Ожил", "ожилА", "орфогрАфия", "оптОвый", "облегчИть", "откУпорить", "попИла", "процЕнт",
+        "премировАть", "перезвонИт", "позвонЯт", "понялА", "пОнял", "пОняли", "полОжит", "положИл", "повторИм", "повторИт",
+        "прИняли", "прИнял", "порвалА", "прОдано", "прОжиты", "прАвы", "пустА", "поднялА", "поднял", "поднялИ",
+        "плылА", "портфЕль", "проспалА", "ремЕнь", "сИлос", "срЕдства", "стАтуя", "столЯр", "сливОвый", "сантимЕтр",
+        "сОзвана", "сОзваны", "санитарИя", "снялИ", "хвОя", "ходатАйствовать", "хозЯева", "цемЕнт", "цЕнтнер", "чЕрпать",
+        "шАрфы", "шофЁр", "щавЕль"
+    ];
+
+    const hints = {
+        "звонИт": "Проверь: звонИть, позвонИть. Ударение всегда на 'И'.",
+        "каталОг": "Запомни: катаЛОг, как диалОг.",
+        "красИвее": "КрасИвый — красИвее. Ударение на 'И'.",
+        "тОрты": "Запомни: тОрты (не торты).",
+        "договОр": "ДоговОр, приговОр — ударение на 'О'.",
+        "алфавИт": "АлфавИт, как магазИн — на конце.",
+        "бухгАлтер": "БухгАлтер — ударение на 'А'.",
+        "докумЕнт": "ДокумЕнт — на 'Е'.",
+        "квартАл": "КвартАл — на 'А'.",
+        "началА": "НачалА (она), но нАчал (он).",
+        "досУг": "ДосУг — на 'У'.",
+        "цемЕнт": "ЦемЕнт — на 'Е'.",
+        "хвОя": "ХвОя — на 'О'.",
+        "щавЕль": "ЩавЕль — на 'Е'."
+    };
+
+    // --- ДАННЫЕ И СОСТОЯНИЕ ---
+    let state = {
+        sessionLimit: 20,
+        currentQueue: [],
+        currentIndex: 0,
+        currentErrors: 0,
+        currentCorrect: 0,
+        stats: {
+            learnedWords: [], // массив слов, выученных без ошибок
+            dailyErrors: {},  // { "2023-10-25": 5 }
+            wordErrors: {}    // { "звонИт": 3 }
+        }
+    };
+
+    function loadData() {
+        const saved = localStorage.getItem('stressTrainerData');
+        if (saved) {
+            state.stats = JSON.parse(saved);
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('stressTrainerData', JSON.stringify(state.stats));
+    }
+
+    // --- НАВИГАЦИЯ ---
+    function showScreen(id) {
+        document.querySelectorAll('.app-container').forEach(el => el.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (id === 'menu') updateMenuButtons();
+    }
+
+    function showMenu() { showScreen('menu'); }
+    function quitGame() { showMenu(); }
+
+    // --- МЕНЮ И НАСТРОЙКИ ---
+    function setSession(limit) {
+        state.sessionLimit = limit;
+        document.querySelectorAll('.session-btn').forEach(btn => btn.classList.remove('selected'));
+        event.target.classList.add('selected');
+    }
+
+    function updateMenuButtons() {
+        const problemCount = Object.keys(state.stats.wordErrors).length;
+        const btn = document.getElementById('btn-train-problems');
+        if (problemCount > 0) {
+            btn.style.display = 'block';
+            btn.innerText = `🔥 Тренировать ошибки (${problemCount})`;
+        } else {
+            btn.style.display = 'none';
+        }
+    }
+
+    function resetProgress() {
+        if (confirm("Точно удалить весь прогресс? Это нельзя отменить.")) {
+            state.stats = { learnedWords: [], dailyErrors: {}, wordErrors: {} };
+            saveData();
+            updateMenuButtons();
+            alert("Прогресс сброшен!");
+        }
+    }
+
+    // --- ИГРА ---
+    function startGame(isProblemMode = false) {
+        let pool = [...wordsData];
+        
+        if (isProblemMode) {
+            const problemWords = Object.keys(state.stats.wordErrors);
+            pool = wordsData.filter(w => problemWords.includes(w));
+            if (pool.length === 0) return alert("Нет проблемных слов!");
+        } else {
+            pool = pool.sort(() => Math.random() - 0.5);
+            if (state.sessionLimit > 0) {
+                pool = pool.slice(0, state.sessionLimit);
+            }
+        }
+
+        state.currentQueue = pool;
+        state.currentIndex = 0;
+        state.currentErrors = 0;
+        state.currentCorrect = 0;
+
+        document.getElementById('score-text').innerText = `Ошибок: 0`;
+        showScreen('game');
+        renderWord();
+    }
+
+    function trainProblemWords() {
+        startGame(true);
+    }
+
+    function renderWord() {
+        if (state.currentIndex >= state.currentQueue.length) {
+            finishGame();
+            return;
+        }
+
+        const wordRaw = state.currentQueue[state.currentIndex];
+        const wordDisplay = document.getElementById('word-container');
+        const hintBox = document.getElementById('hint-box');
+        const progressBar = document.getElementById('game-progress');
+        
+        wordDisplay.className = 'word-display';
+        hintBox.className = 'hint-box';
+        hintBox.innerText = '';
+        
+        // Прогресс
+        const total = state.currentQueue.length;
+        const current = state.currentIndex + 1;
+        document.getElementById('progress-text').innerText = `Слово ${current} из ${total}`;
+        progressBar.style.width = `${(state.currentIndex / total) * 100}%`;
+
+        // Рендер букв
+        wordDisplay.innerHTML = '';
+        // Находим ударную букву (заглавную) и индекс
+        let stressedIndex = -1;
+        for (let i = 0; i < wordRaw.length; i++) {
+            if (wordRaw[i] === wordRaw[i].toUpperCase() && wordRaw[i] !== wordRaw[i].toLowerCase()) {
+                stressedIndex = i;
+                break;
+            }
+        }
+
+        for (let i = 0; i < wordRaw.length; i++) {
+            const char = wordRaw[i];
+            const span = document.createElement('span');
+            span.className = 'letter';
+            const isVowel = 'аеёиоуыэюяАЕЁИОУЫЭЮЯ'.includes(char);
+            
+            if (isVowel) {
+                span.classList.add('vowel-btn');
+                span.innerText = char.toLowerCase();
+                span.onclick = () => checkAnswer(i, stressedIndex, wordDisplay, hintBox);
+            } else {
+                span.innerText = char.toLowerCase();
+            }
+            wordDisplay.appendChild(span);
+        }
+    }
+
+    function checkAnswer(clickedIndex, stressedIndex, wordDisplay, hintBox) {
+        // Блокируем кнопки после клика
+        wordDisplay.querySelectorAll('.vowel-btn').forEach(el => el.onclick = null);
+
+        const wordRaw = state.currentQueue[state.currentIndex];
+        const correctChar = wordRaw[stressedIndex].toLowerCase();
+        
+        if (clickedIndex === stressedIndex) {
+            // ПРАВИЛЬНО
+            state.currentCorrect++;
+            wordDisplay.classList.add('correct');
+            createConfetti();
+            
+            // Если слово выучено (нет в ошибках), добавляем в изученные
+            if (!state.stats.learnedWords.includes(wordRaw)) {
+                state.stats.learnedWords.push(wordRaw);
+            }
+            // Убираем из проблемных
+            if (state.stats.wordErrors[wordRaw]) {
+                delete state.stats.wordErrors[wordRaw];
+            }
+            
+            setTimeout(() => {
+                state.currentIndex++;
+                renderWord();
+            }, 1000);
+        } else {
+            // ОШИБКА
+            state.currentErrors++;
+            wordDisplay.classList.add('incorrect');
+            document.getElementById('score-text').innerText = `Ошибок: ${state.currentErrors}`;
+            
+            // Записываем статистику
+            const today = new Date().toISOString().split('T')[0];
+            state.stats.dailyErrors[today] = (state.stats.dailyErrors[today] || 0) + 1;
+            state.stats.wordErrors[wordRaw] = (state.stats.wordErrors[wordRaw] || 0) + 1;
+            saveData();
+
+            // Показываем правильную букву
+            const letters = wordDisplay.querySelectorAll('.letter');
+            letters.forEach((el, idx) => {
+                if (idx === stressedIndex) {
+                    el.innerText = el.innerText.toUpperCase();
+                    el.style.color = 'var(--danger)';
+                    el.style.fontWeight = 'bold';
+                }
+            });
+
+            // Подсказка
+            hintBox.classList.add('show');
+            hintBox.innerText = hints[wordRaw] || `Запомни: ${wordRaw.slice(0, stressedIndex)}${wordRaw[stressedIndex].toUpperCase()}${wordRaw.slice(stressedIndex + 1)}`;
+
+            // Возвращаем слово в конец очереди (интервальное повторение)
+            state.currentQueue.push(wordRaw);
+
+            setTimeout(() => {
+                state.currentIndex++;
+                renderWord();
+            }, 2500);
+        }
+    }
+
+    function createConfetti() {
+        const container = document.getElementById('confetti-container');
+        for (let i = 0; i < 10; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.innerText = '⭐';
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = '-20px';
+            star.style.animationDuration = (Math.random() * 0.5 + 0.5) + 's';
+            container.appendChild(star);
+            setTimeout(() => star.remove(), 1000);
+        }
+    }
+
+    function finishGame() {
+        document.getElementById('res-correct').innerText = state.currentCorrect;
+        document.getElementById('res-errors').innerText = state.currentErrors;
+        document.getElementById('result-title').innerText = state.currentErrors === 0 ? "Идеально! 🌟" : "Молодец! 🎉";
+        showScreen('results');
+        saveData();
+    }
+
+    // --- СТАТИСТИКА ---
+    function showStats() {
+        document.getElementById('stat-learned').innerText = state.stats.learnedWords.length;
+        
+        let totalErrors = 0;
+        for (let key in state.stats.dailyErrors) {
+            totalErrors += state.stats.dailyErrors[key];
+        }
+        document.getElementById('stat-errors').innerText = totalErrors;
+
+        // Список проблемных слов
+        const problemList = document.getElementById('problem-list');
+        problemList.innerHTML = '';
+        const sortedProblems = Object.entries(state.stats.wordErrors).sort((a, b) => b[1] - a[1]).slice(0, 10);
+        
+        if (sortedProblems.length === 0) {
+            problemList.innerHTML = '<p style="text-align:center; color:#999; padding: 10px;">Ошибок пока нет! Так держать!</p>';
+        } else {
+            sortedProblems.forEach(([word, count]) => {
+                const div = document.createElement('div');
+                div.className = 'problem-item';
+                // Красиво выводим слово с ударением
+                const formattedWord = word.replace(/[А-ЯЁ]/, match => match.toLowerCase() + '\u0301');
+                div.innerHTML = `<span style="background:none; color:#333; font-weight:bold; font-size:16px;">${formattedWord}</span> <span>${count} ош.</span>`;
+                problemList.appendChild(div);
+            });
+        }
+
+        drawChart();
+        showScreen('stats');
+    }
+
+    function drawChart() {
+        const canvas = document.getElementById('chart');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        const data = state.stats.dailyErrors;
+        const days = Object.keys(data).sort().slice(-7); // Последние 7 дней
+        const values = days.map(d => data[d]);
+        
+        if (days.length === 0) {
+            ctx.fillStyle = '#999';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Нет данных для графика', canvas.width/2, canvas.height/2);
+            return;
+        }
+
+        const maxVal = Math.max(...values, 5);
+        const padding = 40;
+        const chartW = canvas.width - padding * 2;
+        const chartH = canvas.height - padding * 2;
+
+        // Оси
+        ctx.beginPath();
+        ctx.moveTo(padding, padding);
+        ctx.lineTo(padding, canvas.height - padding);
+        ctx.lineTo(canvas.width - padding, canvas.height - padding);
+        ctx.strokeStyle = '#ccc';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Столбцы
+        const barW = chartW / days.length / 1.5;
+        const gap = chartW / days.length;
+
+        days.forEach((day, i) => {
+            const val = data[day];
+            const barH = (val / maxVal) * chartH;
+            const x = padding + i * gap + (gap - barW) / 2;
+            const y = canvas.height - padding - barH;
+
+            ctx.fillStyle = '#F44336';
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, barH, [5, 5, 0, 0]);
+            ctx.fill();
+
+            // Подписи
+            ctx.fillStyle = '#666';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(val, x + barW/2, y - 5);
+            
+            const dateParts = day.split('-');
+            ctx.fillText(`${dateParts[2]}.${dateParts[1]}`, x + barW/2, canvas.height - padding + 15);
+        });
+    }
+
+    // Запуск
+    loadData();
+</script>
+</body>
+</html>
