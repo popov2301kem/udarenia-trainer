@@ -67,7 +67,6 @@
 
 <div id="confetti-container"></div>
 
-<!-- ГЛАВНОЕ МЕНЮ -->
 <div id="menu" class="app-container active">
     <h1>🎯 Тренажер ударений</h1>
     <p class="subtitle">4 класс • Играй и запоминай!</p>
@@ -88,7 +87,6 @@
     <button class="btn btn-danger" onclick="resetProgress()">🗑️ Сбросить прогресс</button>
 </div>
 
-<!-- ЭКРАН ИГРЫ -->
 <div id="game" class="app-container">
     <div class="top-bar">
         <span id="score-text">Ошибок: 0</span>
@@ -104,7 +102,6 @@
     <button class="btn btn-secondary" onclick="quitGame()">Выйти в меню</button>
 </div>
 
-<!-- ЭКРАН РЕЗУЛЬТАТОВ -->
 <div id="results" class="app-container">
     <h1 id="result-title">Молодец! 🎉</h1>
     <p class="subtitle" id="result-subtitle">Сессия завершена</p>
@@ -124,7 +121,6 @@
     <button class="btn btn-secondary" onclick="showMenu()">🏠 В меню</button>
 </div>
 
-<!-- ЭКРАН СТАТИСТИКИ -->
 <div id="stats" class="app-container">
     <h1>📊 Статистика</h1>
     
@@ -151,22 +147,22 @@
 </div>
 
 <script>
-    // --- БАЗА СЛОВ (ударные гласные заглавными) ---
+    // --- БАЗА СЛОВ (исправлено строго по фото) ---
     const wordsData = [
         "алфавИт", "арбУз", "Августовский", "бухгАлтер", "бухгАлтеры", "бАнты", "бралА", "безУдержный", "БаловАть", "взялА",
-        "взЯли", "взялИсь", "взЯлся", "взЯты", "включИт", "ворОта", "вреднА", "врЕдны", "газопровОд", "грубА",
-        "гналА", "гналИсь", "глубокО", "докумЕнт", "дОверху", "досУг", "дозвонИшься", "дремОта", "дрАлись", "договОр",
-        "донЕльзя", "добЫча", "жалюзИ", "жАворонок", "жАвОронки", "звонИт", "звонИть", "звонИм", "звонИшь", "звонЯт",
+        "взЯли", "взЯлись", "взЯлся", "взЯты", "включИт", "ворОта", "вреднА", "врЕдны", "газопровОд", "грубА",
+        "гналА", "гнАлись", "глубокО", "докумЕнт", "дОверху", "досУг", "дозвонИшься", "дремОта", "дрАлись", "договОр",
+        "донЕльзя", "добЫча", "жалюзИ", "жАворонок", "жАворонки", "звонИт", "звонИть", "звонИм", "звонИшь", "звонЯт",
         "завИдно", "звалА", "зАнят", "занятА", "занялА", "зАняли", "зАнял", "задАст", "зАдал", "задалА",
         "зАдали", "закУпорить", "инструмЕнт", "избаловАть", "Искра", "Издавна", "Изредка", "квартАл", "киломЕтр", "крапИва",
-        "кладовАя", "каталОг", "крАны", "кухонный", "красИвее", "кремЕнь", "кралАсь", "крАлся", "кулинарИя", "красИвее",
-        "лоскУт", "ломОть", "лилАсь", "лилсЯ", "магазИн", "мОлодо", "молодА", "медвЕдями", "начАть", "началА",
-        "начатА", "нАчато", "началсЯ", "нефтепровОд", "нЕнависть", "намЕрение", "нАбело", "нАголо", "нажИл", "нанЯли",
-        "нанЯлся", "нажилАсь", "Ожил", "ожилА", "орфогрАфия", "оптОвый", "облегчИть", "откУпорить", "попИла", "процЕнт",
+        "кладовАя", "каталОг", "крАны", "кУхонный", "красИвее", "кремЕнь", "кралАсь", "крАлся", "кулинарИя", "красИвее",
+        "лоскУт", "ломОть", "лилАсь", "лИлся", "магазИн", "мОлодо", "молодА", "медвЕдями", "начАть", "началА",
+        "начатА", "нАчато", "началсЯ", "нефтепровОд", "нЕнависть", "намЕрение", "нАбело", "нАголо", "нАжил", "нАняли",
+        "нАнялся", "нажилАсь", "Ожил", "ожилА", "орфогрАфия", "оптОвый", "облегчИть", "откУпорить", "попилА", "процЕнт",
         "премировАть", "перезвонИт", "позвонЯт", "понялА", "пОнял", "пОняли", "полОжит", "положИл", "повторИм", "повторИт",
-        "прИняли", "прИнял", "порвалА", "прОдано", "прОжиты", "прАвы", "пустА", "поднялА", "поднял", "поднялИ",
-        "плылА", "портфЕль", "проспалА", "ремЕнь", "сИлос", "срЕдства", "стАтуя", "столЯр", "сливОвый", "сантимЕтр",
-        "сОзвана", "сОзваны", "санитарИя", "снялИ", "хвОя", "ходатАйствовать", "хозЯева", "цемЕнт", "цЕнтнер", "чЕрпать",
+        "прИняли", "прИнял", "порвалА", "прОдано", "прОжиты", "прАвы", "пустА", "пОднял", "пОдняли", "пОднялА",
+        "плылА", "портфЕль", "проспалА", "ремЕнь", "сИлос", "срЕдства", "стАтуя", "столЯр", "слИвовый", "сантимЕтр",
+        "сОзвана", "сОзваны", "санитарИя", "снЯли", "хвОя", "ходАтайствовать", "хозЯева", "цемЕнт", "цЕнтнер", "чЕрпать",
         "шАрфы", "шофЁр", "щавЕль"
     ];
 
@@ -174,7 +170,6 @@
         "звонИт": "Проверь: звонИть, позвонИть. Ударение всегда на 'И'.",
         "каталОг": "Запомни: каталОг, как диалОг.",
         "красИвее": "КрасИвый — красИвее. Ударение на 'И'.",
-        "тОрты": "Запомни: тОрты (не торты).",
         "договОр": "ДоговОр, приговОр — ударение на 'О'.",
         "алфавИт": "АлфавИт, как магазИн — на конце.",
         "бухгАлтер": "БухгАлтер — ударение на 'А'.",
@@ -185,21 +180,19 @@
         "цемЕнт": "ЦемЕнт — на 'Е'.",
         "хвОя": "ХвОя — на 'О'.",
         "щавЕль": "ЩавЕль — на 'Е'.",
-        "безУдержный": "Без удержу — безУдержный."
+        "безУдержный": "Без удержу — безУдержный.",
+        "кУхонный": "КУхня — кУхонный.",
+        "слИвовый": "СлИва — слИвовый.",
+        "попилА": "ПопИть — попилА (она)."
     };
 
-    // --- ДАННЫЕ И СОСТОЯНИЕ ---
     let state = {
         sessionLimit: 20,
         currentQueue: [],
         currentIndex: 0,
         currentErrors: 0,
         currentCorrect: 0,
-        stats: {
-            learnedWords: [], // массив слов, выученных без ошибок
-            dailyErrors: {},  // { "2023-10-25": 5 }
-            wordErrors: {}    // { "звонИт": 3 }
-        }
+        stats: { learnedWords: [], dailyErrors: {}, wordErrors: {} }
     };
 
     function loadData() {
@@ -213,7 +206,6 @@
         localStorage.setItem('stressTrainerData', JSON.stringify(state.stats));
     }
 
-    // --- НАВИГАЦИЯ ---
     function showScreen(id) {
         document.querySelectorAll('.app-container').forEach(el => el.classList.remove('active'));
         document.getElementById(id).classList.add('active');
@@ -223,7 +215,6 @@
     function showMenu() { showScreen('menu'); }
     function quitGame() { showMenu(); }
 
-    // --- МЕНЮ И НАСТРОЙКИ ---
     function setSession(limit) {
         state.sessionLimit = limit;
         document.querySelectorAll('.session-btn').forEach(btn => btn.classList.remove('selected'));
@@ -250,7 +241,6 @@
         }
     }
 
-    // --- ИГРА ---
     function startGame(isProblemMode = false) {
         let pool = [...wordsData];
         
@@ -294,15 +284,12 @@
         hintBox.className = 'hint-box';
         hintBox.innerText = '';
         
-        // Прогресс
         const total = state.currentQueue.length;
         const current = state.currentIndex + 1;
         document.getElementById('progress-text').innerText = `Слово ${current} из ${total}`;
         progressBar.style.width = `${(state.currentIndex / total) * 100}%`;
 
-        // Рендер букв
         wordDisplay.innerHTML = '';
-        // Находим ударную букву (заглавную) и индекс
         let stressedIndex = -1;
         for (let i = 0; i < wordRaw.length; i++) {
             if (wordRaw[i] === wordRaw[i].toUpperCase() && wordRaw[i] !== wordRaw[i].toLowerCase()) {
@@ -329,23 +316,18 @@
     }
 
     function checkAnswer(clickedIndex, stressedIndex, wordDisplay, hintBox) {
-        // Блокируем кнопки после клика
         wordDisplay.querySelectorAll('.vowel-btn').forEach(el => el.onclick = null);
 
         const wordRaw = state.currentQueue[state.currentIndex];
-        const correctChar = wordRaw[stressedIndex].toLowerCase();
         
         if (clickedIndex === stressedIndex) {
-            // ПРАВИЛЬНО
             state.currentCorrect++;
             wordDisplay.classList.add('correct');
             createConfetti();
             
-            // Если слово выучено (нет в ошибках), добавляем в изученные
             if (!state.stats.learnedWords.includes(wordRaw)) {
                 state.stats.learnedWords.push(wordRaw);
             }
-            // Убираем из проблемных
             if (state.stats.wordErrors[wordRaw]) {
                 delete state.stats.wordErrors[wordRaw];
             }
@@ -355,18 +337,15 @@
                 renderWord();
             }, 1000);
         } else {
-            // ОШИБКА
             state.currentErrors++;
             wordDisplay.classList.add('incorrect');
             document.getElementById('score-text').innerText = `Ошибок: ${state.currentErrors}`;
             
-            // Записываем статистику
             const today = new Date().toISOString().split('T')[0];
             state.stats.dailyErrors[today] = (state.stats.dailyErrors[today] || 0) + 1;
             state.stats.wordErrors[wordRaw] = (state.stats.wordErrors[wordRaw] || 0) + 1;
             saveData();
 
-            // Показываем правильную букву
             const letters = wordDisplay.querySelectorAll('.letter');
             letters.forEach((el, idx) => {
                 if (idx === stressedIndex) {
@@ -376,11 +355,9 @@
                 }
             });
 
-            // Подсказка
             hintBox.classList.add('show');
             hintBox.innerText = hints[wordRaw] || `Запомни: ${wordRaw.slice(0, stressedIndex)}${wordRaw[stressedIndex].toUpperCase()}${wordRaw.slice(stressedIndex + 1)}`;
 
-            // Возвращаем слово в конец очереди (интервальное повторение)
             state.currentQueue.push(wordRaw);
 
             setTimeout(() => {
@@ -412,7 +389,6 @@
         saveData();
     }
 
-    // --- СТАТИСТИКА ---
     function showStats() {
         document.getElementById('stat-learned').innerText = state.stats.learnedWords.length;
         
@@ -422,7 +398,6 @@
         }
         document.getElementById('stat-errors').innerText = totalErrors;
 
-        // Список проблемных слов
         const problemList = document.getElementById('problem-list');
         problemList.innerHTML = '';
         const sortedProblems = Object.entries(state.stats.wordErrors).sort((a, b) => b[1] - a[1]).slice(0, 10);
@@ -433,7 +408,6 @@
             sortedProblems.forEach(([word, count]) => {
                 const div = document.createElement('div');
                 div.className = 'problem-item';
-                // Красиво выводим слово с ударением
                 const formattedWord = word.replace(/[А-ЯЁ]/, match => match.toLowerCase() + '\u0301');
                 div.innerHTML = `<span style="background:none; color:#333; font-weight:bold; font-size:16px;">${formattedWord}</span> <span>${count} ош.</span>`;
                 problemList.appendChild(div);
@@ -450,7 +424,7 @@
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         
         const data = state.stats.dailyErrors;
-        const days = Object.keys(data).sort().slice(-7); // Последние 7 дней
+        const days = Object.keys(data).sort().slice(-7);
         const values = days.map(d => data[d]);
         
         if (days.length === 0) {
@@ -466,7 +440,6 @@
         const chartW = canvas.width - padding * 2;
         const chartH = canvas.height - padding * 2;
 
-        // Оси
         ctx.beginPath();
         ctx.moveTo(padding, padding);
         ctx.lineTo(padding, canvas.height - padding);
@@ -475,7 +448,6 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Столбцы
         const barW = chartW / days.length / 1.5;
         const gap = chartW / days.length;
 
@@ -490,7 +462,6 @@
             ctx.roundRect(x, y, barW, barH, [5, 5, 0, 0]);
             ctx.fill();
 
-            // Подписи
             ctx.fillStyle = '#666';
             ctx.font = '12px Arial';
             ctx.textAlign = 'center';
@@ -501,7 +472,6 @@
         });
     }
 
-    // Запуск
     loadData();
 </script>
 </body>
