@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Тренажер ударений</title>
     
-    <!-- ИКОНКА САЙТА (Буква А с ударением на оранжевом фоне) -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iI0ZGOTgwMCIvPgogIDx0ZXh0IHg9IjI1NiIgeT0iNDEwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzgwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI0ZGRkZGRiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+0J08L3RleHQ+CiAgPGxpbmUgeDE9IjI4MCIgeTE9IjEwMCIgeDI9IjM2MCIgeTI9IjMwIiBzdHJva2U9IiNGNDQzMzYiIHN0cm9rZS13aWR0aD0iMjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4=">
     
     <style>
@@ -23,7 +22,6 @@
         .app-container.active { display: block; animation: fadeIn 0.3s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
-        /* Главное меню */
         h1 { text-align: center; color: var(--primary-dark); margin-bottom: 10px; font-size: 24px; }
         p.subtitle { text-align: center; color: #666; margin-bottom: 20px; font-size: 14px; }
         .btn { display: block; width: 100%; padding: 15px; margin-bottom: 10px; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; text-align: center; transition: transform 0.1s; text-decoration: none; }
@@ -37,7 +35,6 @@
         .session-btn { flex: 1; padding: 10px; border: 2px solid #ccc; background: white; border-radius: 8px; font-size: 16px; cursor: pointer; min-width: 60px; text-align: center;}
         .session-btn.selected { border-color: var(--primary); background: #e8f5e9; color: var(--primary-dark); font-weight: bold; }
         
-        /* Экран игры */
         .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 14px; font-weight: bold; color: #666; }
         .progress-bg { width: 100%; height: 10px; background: #e0e0e0; border-radius: 5px; margin-bottom: 30px; overflow: hidden; }
         .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
@@ -51,7 +48,6 @@
         .hint-box.show { background: #fff3e0; color: #e65100; animation: pop 0.3s; }
         @keyframes pop { 0% { transform: scale(0.9); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
         
-        /* Результаты и Статистика */
         .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
         .stat-card { background: #f9f9f9; padding: 15px; border-radius: 12px; text-align: center; }
         .stat-val { font-size: 28px; font-weight: bold; color: var(--primary-dark); }
@@ -151,7 +147,7 @@
 </div>
 
 <script>
-    // --- БАЗА СЛОВ (исправлено строго по фото) ---
+    // --- БАЗА СЛОВ ---
     const wordsData = [
         "алфавИт", "арбУз", "Августовский", "бухгАлтер", "бухгАлтеры", "бАнты", "бралА", "безУдержный", "БаловАть", "взялА",
         "взЯли", "взЯлись", "взЯлся", "взЯты", "включИт", "ворОта", "вреднА", "врЕдны", "газопровОд", "грубА",
@@ -199,15 +195,29 @@
         stats: { learnedWords: [], dailyErrors: {}, wordErrors: {} }
     };
 
+    // Надежная загрузка с защитой от ошибок
     function loadData() {
-        const saved = localStorage.getItem('stressTrainerData');
-        if (saved) {
-            state.stats = JSON.parse(saved);
+        try {
+            const saved = localStorage.getItem('stressTrainerData');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed) {
+                    // Сливаем с дефолтным состоянием, чтобы ничего не сломать
+                    state.stats = { ...state.stats, ...parsed };
+                }
+            }
+        } catch (e) {
+            console.error("Ошибка загрузки статистики:", e);
         }
     }
 
+    // Надежное сохранение (вызывается после каждого клика)
     function saveData() {
-        localStorage.setItem('stressTrainerData', JSON.stringify(state.stats));
+        try {
+            localStorage.setItem('stressTrainerData', JSON.stringify(state.stats));
+        } catch (e) {
+            console.error("Ошибка сохранения статистики:", e);
+        }
     }
 
     function showScreen(id) {
@@ -336,6 +346,9 @@
                 delete state.stats.wordErrors[wordRaw];
             }
             
+            // СОХРАНЯЕМ СРАЗУ ПОСЛЕ ПРАВИЛЬНОГО ОТВЕТА
+            saveData();
+
             setTimeout(() => {
                 state.currentIndex++;
                 renderWord();
@@ -348,6 +361,8 @@
             const today = new Date().toISOString().split('T')[0];
             state.stats.dailyErrors[today] = (state.stats.dailyErrors[today] || 0) + 1;
             state.stats.wordErrors[wordRaw] = (state.stats.wordErrors[wordRaw] || 0) + 1;
+            
+            // СОХРАНЯЕМ СРАЗУ ПОСЛЕ ОШИБКИ
             saveData();
 
             const letters = wordDisplay.querySelectorAll('.letter');
@@ -447,4 +462,37 @@
         ctx.beginPath();
         ctx.moveTo(padding, padding);
         ctx.lineTo(padding, canvas.height - padding);
-        ctx.lineTo(canvas.width - padding, canvas.height
+        ctx.lineTo(canvas.width - padding, canvas.height - padding);
+        ctx.strokeStyle = '#ccc';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const barW = chartW / days.length / 1.5;
+        const gap = chartW / days.length;
+
+        days.forEach((day, i) => {
+            const val = data[day];
+            const barH = (val / maxVal) * chartH;
+            const x = padding + i * gap + (gap - barW) / 2;
+            const y = canvas.height - padding - barH;
+
+            ctx.fillStyle = '#F44336';
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, barH, [5, 5, 0, 0]);
+            ctx.fill();
+
+            ctx.fillStyle = '#666';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(val, x + barW/2, y - 5);
+            
+            const dateParts = day.split('-');
+            ctx.fillText(`${dateParts[2]}.${dateParts[1]}`, x + barW/2, canvas.height - padding + 15);
+        });
+    }
+
+    // Запуск
+    loadData();
+</script>
+</body>
+</html>
