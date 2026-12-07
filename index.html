@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Тренажер ударений - 4 класс</title>
+    <title>Тренажер ударений</title>
+    
+    <!-- ИКОНКА САЙТА (Буква А с ударением на оранжевом фоне) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iI0ZGOTgwMCIvPgogIDx0ZXh0IHg9IjI1NiIgeT0iNDEwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzgwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI0ZGRkZGRiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+0J08L3RleHQ+CiAgPGxpbmUgeDE9IjI4MCIgeTE9IjEwMCIgeDI9IjM2MCIgeTI9IjMwIiBzdHJva2U9IiNGNDQzMzYiIHN0cm9rZS13aWR0aD0iMjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4=">
+    
     <style>
         :root {
             --primary: #4CAF50;
@@ -443,36 +447,4 @@
         ctx.beginPath();
         ctx.moveTo(padding, padding);
         ctx.lineTo(padding, canvas.height - padding);
-        ctx.lineTo(canvas.width - padding, canvas.height - padding);
-        ctx.strokeStyle = '#ccc';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        const barW = chartW / days.length / 1.5;
-        const gap = chartW / days.length;
-
-        days.forEach((day, i) => {
-            const val = data[day];
-            const barH = (val / maxVal) * chartH;
-            const x = padding + i * gap + (gap - barW) / 2;
-            const y = canvas.height - padding - barH;
-
-            ctx.fillStyle = '#F44336';
-            ctx.beginPath();
-            ctx.roundRect(x, y, barW, barH, [5, 5, 0, 0]);
-            ctx.fill();
-
-            ctx.fillStyle = '#666';
-            ctx.font = '12px Arial';
-            ctx.textAlign = 'center';
-            ctx.fillText(val, x + barW/2, y - 5);
-            
-            const dateParts = day.split('-');
-            ctx.fillText(`${dateParts[2]}.${dateParts[1]}`, x + barW/2, canvas.height - padding + 15);
-        });
-    }
-
-    loadData();
-</script>
-</body>
-</html>
+        ctx.lineTo(canvas.width - padding, canvas.height
